@@ -8,77 +8,82 @@
 </head>
 <body>
     <p>Hello world!</p>
+    <!--Notes:-->
     <!--col-*-* first astrick is the size breakpoint for different screen settings-->
     <!--second astrick is how many of the grid columns the asterick spans e.g col-12 is 100%, col-6 is 50%-->
     <!--i can added gx-0 to the row tag make the column gutter horizontal size 0 to have no gap-->
+    <!--there is no vertical gutter in bootstrap by default but there is a horizontal one of 1.5 rem-->
+    <!--thats why when the screen is small and the rows stack that we see no vertical gutters-->
+    <!--using text-bg-color automatically changes text to a contrasting color against its background-->
+    <!--I can also declare the color in the <p> tag as well or state "bg-* text-*" in my <div> tag -->
     <div class ="container-fluid">
         <!--1st row-->
         <div class="row">
             <div class ="col-md-6">
-                <div class="bg-primary">Here</div>
+                <div class="bg-primary"><p class ="h3">Here</p></div>
             </div>
             <div class ="col-md-2">
-                <div class="bg-warning">we</div>
+                <div class="bg-warning"><p class ="h3">we</p></div>
             </div>
             <div class ="col-md-2">
-                <div class="bg-success">go!</div>
+                <div class="bg-success"><p class ="h3">go!</p></div>
             </div>
         </div>
 
         <!--2nd row-->
         <div class="row">
             <div class="col-md-4">
-                <div class="bg-danger">This</div>    
+                <div class="bg-danger"><p class ="h3">This</p></div>    
             </div>
             <div class="col-md-2">
-                <div class="bg-light">is</div>    
+                <div class="bg-light"><p class ="h3">is</p></div>    
             </div>
             <div class="col-md-2">
-                <div class="bg-dark">an</div> <!--white text -->   
+                <div class="text-bg-dark"><p class ="h3">an</p></div> <!--white text -->   
             </div>
             <div class="col-md-4">
-                <div class="bg-primary">example</div>    
+                <div class="bg-primary"><p class ="h3">example</p></div>    
             </div>
         </div>
 
         <!--3rd row-->
         <div class="row">
             <div class="col-md-2">
-                <div class="bg-warning">of</div>    
+                <div class="bg-warning"><p class ="h3">of</p></div>    
             </div>
             <div class="col-md-2">
-                <div class="bg-success">a</div>    
+                <div class="bg-success"><p class ="h3">a</p></div>    
             </div>
             <div class="col-md-2">
-                <div class="bg-danger">Bootstrap</div> <!--white text -->   
+                <div class="bg-danger"><p class ="h3">Bootstrap</p></div>   
             </div>
             <div class="col-md-3">
-                <div class="bg-light">5</div> <!--white text -->   
+                <div class="bg-light"><p class ="h3">5</p></div> 
             </div>
             <div class="col-md-3">
-                <div class="bg-dark">layout.</div> <!--white text -->   
+                <div class="text-bg-dark"><p class ="h3">layout.</p></div> <!--white text -->   
             </div>
         </div>
 
         <!--4th row-->
         <div class ="row">
             <div class="col-md-7">
-                <div class="bg-primary">Countdown:</div>    
+                <div class="bg-primary"><p class ="h3">Countdown:</p></div>    
             </div>
             <div class="col-md-1">
-                <div class="bg-warning">5</div>
+                <div class="bg-warning"><p class ="h3">5</p></div>
             </div>
             <div class="col-md-1">
-                <div class="bg-success">4</div>
+                <div class="bg-success"><p class ="h3">4</p></div>
             </div>
             <div class="col-md-1">
-                <div class="bg-danger">3</div>
+                <div class="bg-danger"><p class ="h3">3</p></div>
             </div>
             <div class="col-md-1">
-                <div class="bg-light">2</div>
+                <div class="bg-light"><p class ="h3">2</p></div>
             </div>
             <div class="col-md-1">
-                <div class="bg-dark">1</div>
+                <div class="text-bg-dark"><p class ="h3">1</p></div> <!--white text-->
             </div>
         </div>
     </div>
