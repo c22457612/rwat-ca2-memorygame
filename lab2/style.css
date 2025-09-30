@@ -1,0 +1,22 @@
+html{
+    box-sizing: border-box; /*for same layout math for all parts of the DOM*/
+}
+
+.board{
+    display: flex;
+    flex-wrap: wrap;/*so the container goes to a second line*/
+    width: 100%;
+    height: 100%;
+}
+
+.cell{
+    flex: 0 0 50%; /*flex-basis is 50 percent of containers main axis so we have 2 per row*/
+    background-color: blueviolet;
+    
+}
+
+#box{
+    width: 20%;
+    height: 20%;
+    background-color: salmon;
+}
