@@ -12,11 +12,29 @@ html{
 .cell{
     flex: 0 0 50%; /*flex-basis is 50 percent of containers main axis so we have 2 per row*/
     background-color: blueviolet;
-    
+    display: flex;
 }
 
 #box{
     width: 20%;
     height: 20%;
     background-color: salmon;
+}
+
+#tl{
+    align-items: flex-start; /*vertical flex at start*/
+}
+
+#bl{
+    align-items: flex-end; /*item aligned to flex at bottom of square*/
+}
+
+#tr{
+    align-items: flex-start; /*vertical flex at start for top right corner*/
+    justify-content: end; /*item is placed at end of square instead of start so we go into top right corner*/
+}
+
+#br{
+    align-items: flex-end; /*vertical flex direction at end for bottom right corner*/
+    justify-content: end;/*item is placed at end of square instead of start so we go into bottom left corner*/
 }
