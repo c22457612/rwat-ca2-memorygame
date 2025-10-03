@@ -5,12 +5,29 @@ const box=document.getElementById('box')
 const cells =document.querySelectorAll('.cell')
 console.log(cells)
 
+/*key for local storage */
+const STORAGE_KEY='boxCellId'
+
+/* retrieve key pair of storage key, the cell */
+let storedCellId=localStorage.getItem(STORAGE_KEY)
+console.log(storedCellId)
+
+/*we are gonna use local storage to use a string as a key and map another string value to it */
+/*we have string of id now we get the html dom node to append with */
+/*we got cell id which is just a string, then we have to get the dom element to append to it */
+function restoreBoxPosition(){
+    let cell = document.getElementById(storedCellId)
+    console.log("key pair is: "+ storedCellId)
+    console.log("get element by id of key pair is: "+cell)
+    cell.appendChild(box)
+}
+
 /*make the box draggable */
 box.addEventListener('dragstart',(e)=>{
     e.dataTransfer.setData('text/plain','box');
 });
 
-
+restoreBoxPosition();
 /* 
 we got an array containing each cell element, we iterate through each one. 
 we use an event listener which is a function a DOM node uses when something happens on an element
@@ -29,6 +46,9 @@ cells.forEach((cell)=>{
         e.preventDefault();
         if(e.dataTransfer.getData('text/plain')==='box'){
             cell.appendChild(box);
+            localStorage.setItem(STORAGE_KEY, cell.id);
+            console.log(STORAGE_KEY)
+            console.log(storedCellId)
         }
     })
 })
