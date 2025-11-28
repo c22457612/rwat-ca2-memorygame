@@ -45,13 +45,41 @@ class MemoryGame extends HTMLElement {
 
   // placeholder 
   render() {
+    const totalCards = this.rows * this.cols;
+    const pairCount = totalCards / 2;
+
+    // Use ShapeCard helper to get random pairs
+    const cardsHTML = ShapeCard.getUniqueRandomCardsAsHTML(pairCount, true);
+
     this.innerHTML = `
-      <section class="mg-placeholder">
-        <h2>Memory game</h2>
-        <p>Board size: ${this.rows} × ${this.cols}</p>
-      </section>
+        <style>
+        .mg-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            font-family: system-ui, sans-serif;
+        }
+
+        .mg-title {
+            margin: 0.5rem 0;
+        }
+
+        .mg-board {
+            display: grid;
+            grid-template-columns: repeat(${this.cols}, auto);
+            gap: 1rem;
+        }
+        </style>
+
+        <section class="mg-container">
+        <h2 class="mg-title">Memory game (${this.rows} × ${this.cols})</h2>
+        <div class="mg-board">
+            ${cardsHTML}
+        </div>
+        </section>
     `;
-  }
+    }
 }
 
 customElements.define('memory-game', MemoryGame);
