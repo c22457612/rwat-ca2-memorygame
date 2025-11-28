@@ -9,6 +9,11 @@ class MemoryGame extends HTMLElement {
     this.rows = 0;
     this.cols = 0;
 
+    // new game state
+    this.firstCard = null;
+    this.secondCard = null;
+    this.lockBoard = false;
+
     this.handleCardClick = this.handleCardClick.bind(this); //handler for card clicks
   }
 
@@ -94,8 +99,63 @@ class MemoryGame extends HTMLElement {
 
     handleCardClick(event) {
         const card = event.currentTarget;
-        card.flip();                  // use ShapeCard’s public method
-        console.log('Card flipped:', card.getAttribute('type'), card.getAttribute('colour'));
+
+        // if we're waiting to flip cards back, ignore clicks
+        if (this.lockBoard) return;
+
+        // ignore clicking the same card twice in a row
+        if (card === this.firstCard) return;
+
+        // flip the clicked card
+        card.flip();
+
+        // if this is the first card in the pair
+        if (!this.firstCard) {
+            this.firstCard = card;
+            return;
+        }
+
+        // this is the second card
+        this.secondCard = card;
+        this.lockBoard = true; // block extra clicks until we resolve
+
+        const isMatch = this.cardsMatch(this.firstCard, this.secondCard);
+
+        if (isMatch) {
+            this.handleMatch();
+        } else {
+            this.handleMismatch();
+        }
+    }
+
+    cardsMatch(cardA, cardB) {
+    return (
+        cardA.getAttribute('type') === cardB.getAttribute('type') &&
+        cardA.getAttribute('colour') === cardB.getAttribute('colour')
+        );
+    }
+
+    handleMatch() {
+        // mark as matched so we can ignore future clicks if we want
+        this.firstCard.dataset.matched = 'true';
+        this.secondCard.dataset.matched = 'true';
+
+        this.resetTurn();
+    }
+
+    handleMismatch() {
+    // wait a bit then flip both back down
+    setTimeout(() => {
+        if (this.firstCard) this.firstCard.flip();
+        if (this.secondCard) this.secondCard.flip();
+        this.resetTurn();
+        }, 800); // 0.8 second delay
+    }
+
+    resetTurn() {
+        this.firstCard = null;
+        this.secondCard = null;
+        this.lockBoard = false;
     }
 
 }
