@@ -14,6 +14,8 @@ class MemoryGame extends HTMLElement {
     this.secondCard = null;
     this.lockBoard = false;
 
+    this.clicks = 0; //click counter
+
     this.handleCardClick = this.handleCardClick.bind(this); //handler for card clicks
   }
 
@@ -72,6 +74,10 @@ class MemoryGame extends HTMLElement {
             margin: 0.5rem 0;
         }
 
+        .mg-info {
+            font-size: 1rem;
+        }
+
         .mg-board {
             display: grid;
             grid-template-columns: repeat(${this.cols}, auto);
@@ -80,7 +86,10 @@ class MemoryGame extends HTMLElement {
         </style>
 
         <section class="mg-container">
-        <h2 class="mg-title">Memory game (${this.rows} × ${this.cols})</h2>
+        <h2 class="mg-title">Memory game (${this.rows} x ${this.cols})</h2>
+        <div class="mg-info">
+            Clicks: <span id="mg-click-count">0</span>
+        </div>
         <div class="mg-board">
             ${cardsHTML}
         </div>
@@ -108,6 +117,8 @@ class MemoryGame extends HTMLElement {
 
         // flip the clicked card
         card.flip();
+        this.incrementClickCount();
+
 
         // if this is the first card in the pair
         if (!this.firstCard) {
@@ -125,6 +136,14 @@ class MemoryGame extends HTMLElement {
             this.handleMatch();
         } else {
             this.handleMismatch();
+        }
+    }
+
+    incrementClickCount() {
+        this.clicks += 1;
+        const span = this.querySelector('#mg-click-count');
+        if (span) {
+            span.textContent = String(this.clicks);
         }
     }
 
