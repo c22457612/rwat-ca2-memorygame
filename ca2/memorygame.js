@@ -8,6 +8,8 @@ class MemoryGame extends HTMLElement {
     super();
     this.rows = 0;
     this.cols = 0;
+
+    this.handleCardClick = this.handleCardClick.bind(this); //handler for card clicks
   }
 
   connectedCallback() {
@@ -77,9 +79,25 @@ class MemoryGame extends HTMLElement {
         <div class="mg-board">
             ${cardsHTML}
         </div>
-        </section>
-    `;
+        </section>`;
+
+        this.attachCardListeners(); //adding click handler to the cards
     }
+
+
+    attachCardListeners() {
+        const cards = this.querySelectorAll('shape-card');
+        cards.forEach(card => {
+            card.addEventListener('click', this.handleCardClick);
+        });
+    }
+
+    handleCardClick(event) {
+        const card = event.currentTarget;
+        card.flip();                  // use ShapeCard’s public method
+        console.log('Card flipped:', card.getAttribute('type'), card.getAttribute('colour'));
+    }
+
 }
 
 customElements.define('memory-game', MemoryGame);
