@@ -16,6 +16,8 @@ class MemoryGame extends HTMLElement {
 
     this.clicks = 0; //click counter
 
+    this.matchedPairs = 0;    
+
     this.handleCardClick = this.handleCardClick.bind(this); //handler for card clicks
   }
 
@@ -52,51 +54,58 @@ class MemoryGame extends HTMLElement {
     }
   }
 
-  // placeholder 
-  render() {
-    const totalCards = this.rows * this.cols;
-    const pairCount = totalCards / 2;
+    render() {
+        // reset per-game state when we (re)build the board
+        this.matchedPairs = 0;
+        const totalCards = this.rows * this.cols;
+        const pairCount = totalCards / 2;
 
-    // Use ShapeCard helper to get random pairs
-    const cardsHTML = ShapeCard.getUniqueRandomCardsAsHTML(pairCount, true);
+        // Use ShapeCard helper to get random pairs
+        const cardsHTML = ShapeCard.getUniqueRandomCardsAsHTML(pairCount, true);
 
-    this.innerHTML = `
-        <style>
-        .mg-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1rem;
-            font-family: system-ui, sans-serif;
+        this.innerHTML = `
+            <style>
+            .mg-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            .mg-title {
+                margin: 0.5rem 0;
+            }
+
+            .mg-info {
+                font-size: 1rem;
+            }
+            
+            .mg-status {
+                min-height: 1.5rem;
+                font-size: 0.95rem;
+            }
+
+            .mg-board {
+                display: grid;
+                grid-template-columns: repeat(${this.cols}, auto);
+                gap: 1rem;
+            }
+            </style>
+
+            <section class="mg-container">
+            <h2 class="mg-title">Memory game (${this.rows} x ${this.cols})</h2>
+            <div class="mg-info">
+                Clicks: <span id="mg-click-count">0</span>
+            </div>
+            <div class="mg-status" id="mg-status"></div> 
+            <div class="mg-board">
+                ${cardsHTML}
+            </div>
+            </section>`;
+
+            this.attachCardListeners(); //adding click handler to the cards
         }
-
-        .mg-title {
-            margin: 0.5rem 0;
-        }
-
-        .mg-info {
-            font-size: 1rem;
-        }
-
-        .mg-board {
-            display: grid;
-            grid-template-columns: repeat(${this.cols}, auto);
-            gap: 1rem;
-        }
-        </style>
-
-        <section class="mg-container">
-        <h2 class="mg-title">Memory game (${this.rows} x ${this.cols})</h2>
-        <div class="mg-info">
-            Clicks: <span id="mg-click-count">0</span>
-        </div>
-        <div class="mg-board">
-            ${cardsHTML}
-        </div>
-        </section>`;
-
-        this.attachCardListeners(); //adding click handler to the cards
-    }
 
 
     attachCardListeners() {
@@ -155,20 +164,29 @@ class MemoryGame extends HTMLElement {
     }
 
     handleMatch() {
-        // mark as matched so we can ignore future clicks if we want
+        // mark as matched so future clicks are ignored if we want
         this.firstCard.dataset.matched = 'true';
         this.secondCard.dataset.matched = 'true';
 
+        // increase matched pair count
+        this.matchedPairs += 1;
+
         this.resetTurn();
+
+        const totalPairs = (this.rows * this.cols) / 2;
+        if (this.matchedPairs === totalPairs) {
+            this.showGameComplete();
+        }
     }
+
 
     handleMismatch() {
     // wait a bit then flip both back down
-    setTimeout(() => {
-        if (this.firstCard) this.firstCard.flip();
-        if (this.secondCard) this.secondCard.flip();
-        this.resetTurn();
-        }, 800); // 0.8 second delay
+        setTimeout(() => {
+            if (this.firstCard) this.firstCard.flip();
+            if (this.secondCard) this.secondCard.flip();
+            this.resetTurn();
+            }, 800); // 0.8 second delay
     }
 
     resetTurn() {
@@ -177,6 +195,13 @@ class MemoryGame extends HTMLElement {
         this.lockBoard = false;
     }
 
+    showGameComplete() {
+        const status = this.querySelector('#mg-status');
+        if (status) {
+            status.textContent = `All pairs matched! You used ${this.clicks} clicks.`;
+        }
+        console.log(`Game complete in ${this.clicks} clicks.`);
+    }
 }
 
 customElements.define('memory-game', MemoryGame);
