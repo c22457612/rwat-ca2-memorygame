@@ -118,6 +118,9 @@ class MemoryGame extends HTMLElement {
     handleCardClick(event) {
         const card = event.currentTarget;
 
+        // ignore clicks on cards that are already matched
+        if (card.dataset.matched === 'true') return;
+
         // if we're waiting to flip cards back, ignore clicks
         if (this.lockBoard) return;
 
