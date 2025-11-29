@@ -196,11 +196,44 @@ class MemoryGame extends HTMLElement {
     }
 
     showGameComplete() {
-        const status = this.querySelector('#mg-status');
-        if (status) {
-            status.textContent = `All pairs matched! You used ${this.clicks} clicks.`;
-        }
-        console.log(`Game complete in ${this.clicks} clicks.`);
+        this.innerHTML = `
+            <style>
+            .mg-finish {
+                font-family: system-ui, sans-serif;
+                text-align: center;
+                margin-top: 2rem;
+            }
+
+            .mg-btn {
+                margin-top: 1rem;
+                padding: 0.5rem 1rem;
+                font-size: 1rem;
+                cursor: pointer;
+            }
+            </style>
+
+            <div class="mg-finish">
+            <p>You completed the game in ${this.clicks} clicks!</p>
+            <button class="mg-btn" type="button">Play Again</button>
+            </div>
+        `;
+
+        const btn = this.querySelector('.mg-btn');
+        btn.addEventListener('click', () => this.restartGame());
+    }
+
+
+    restartGame() {
+        // reset state for a fresh game
+        this.firstCard = null;
+        this.secondCard = null;
+        this.lockBoard = false;
+        this.clicks = 0;
+        this.matchedPairs = 0;
+
+        const sizeAttr = this.getAttribute('size') || '3 x 4';
+        this.parseSize(sizeAttr);
+        this.render();          // rebuild the board and reattach listeners
     }
 }
 
