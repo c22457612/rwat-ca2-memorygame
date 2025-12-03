@@ -1,3 +1,5 @@
+import { db } from "./firebaseConfig.js";
+
 // memorygame.js
 import { ShapeCard } from './shapecard.js'; // i'll use this later
 
