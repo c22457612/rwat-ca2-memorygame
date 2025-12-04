@@ -1,6 +1,5 @@
 import { db } from "./firebaseConfig.js";
-
-// memorygame.js
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { ShapeCard } from './shapecard.js'; // i'll use this later
 
 class MemoryGame extends HTMLElement {
@@ -200,7 +199,22 @@ class MemoryGame extends HTMLElement {
         this.lockBoard = false;
     }
 
-    showGameComplete() {
+    async saveGameResult() {
+        try {
+        await addDoc(collection(db, "gameResults"), {
+            clicks: this.clicks,
+            createdAt: serverTimestamp(),
+        });
+        console.log("Saved game result to Firestore");
+        } catch (err) {
+        console.error("Error saving game result:", err);
+        }
+    }
+
+
+    async showGameComplete() {
+        await this.saveGameResult(); //save to firestore
+
         this.innerHTML = `
             <style>
             .mg-finish {
