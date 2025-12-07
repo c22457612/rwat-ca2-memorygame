@@ -1,5 +1,5 @@
 import { db } from "./firebaseConfig.js";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, getDocs } from "firebase/firestore";
 import { ShapeCard } from './shapecard.js'; // i'll use this later
 
 class MemoryGame extends HTMLElement {
@@ -212,35 +212,97 @@ class MemoryGame extends HTMLElement {
     }
 
 
-    async showGameComplete() {
-        await this.saveGameResult(); //save to firestore
+      async showGameComplete() {
+        // 1. Save this game’s result
+        await this.saveGameResult();
 
+        // 2. Show the “game finished” screen with two buttons
         this.innerHTML = `
-            <style>
+        <style>
             .mg-finish {
-                font-family: system-ui, sans-serif;
-                text-align: center;
-                margin-top: 2rem;
+            font-family: system-ui, sans-serif;
+            text-align: center;
+            margin-top: 2rem;
             }
 
             .mg-btn {
-                margin-top: 1rem;
-                padding: 0.5rem 1rem;
-                font-size: 1rem;
-                cursor: pointer;
+            margin-top: 0.75rem;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
             }
-            </style>
 
-            <div class="mg-finish">
+            #mg-average-text {
+            margin-top: 0.75rem;
+            font-size: 0.95rem;
+            }
+        </style>
+
+        <div class="mg-finish">
             <p>You completed the game in ${this.clicks} clicks!</p>
-            <button class="mg-btn" type="button">Play Again</button>
-            </div>
+
+            <button id="mg-play-again" class="mg-btn" type="button">
+            Play Again
+            </button>
+
+            <button id="mg-show-average" class="mg-btn" type="button">
+            Show average clicks
+            </button>
+
+            <p id="mg-average-text" aria-live="polite"></p>
+        </div>
         `;
 
-        const btn = this.querySelector('.mg-btn');
-        btn.addEventListener('click', () => this.restartGame());
+        // Play again button
+        const playAgainBtn = this.querySelector('#mg-play-again');
+        playAgainBtn?.addEventListener('click', () => this.restartGame());
+
+        // “Show average clicks” button
+        const showAverageBtn = this.querySelector('#mg-show-average');
+        const averageText = this.querySelector('#mg-average-text');
+
+        if (showAverageBtn && averageText) {
+        showAverageBtn.addEventListener('click', async () => {
+            averageText.textContent = 'Loading average...';
+
+            try {
+            const stats = await this.fetchAverageClicks();
+
+            if (!stats || stats.count === 0 || stats.average === null) {
+                averageText.textContent = 'No previous game results stored yet.';
+            } else {
+                averageText.textContent =
+                `Average clicks over ${stats.count} games: ${stats.average.toFixed(1)}.`;
+            }
+            } catch (err) {
+            console.error('Error fetching average clicks', err);
+            averageText.textContent = 'Sorry, could not load the average right now.';
+            }
+        });
+        }
     }
 
+    // Load all game results from Firestore and compute average clicks
+    async fetchAverageClicks() {
+        const snap = await getDocs(collection(db, "gameResults"));
+
+        let total = 0;
+        let count = 0;
+
+        snap.forEach(doc => {
+        const data = doc.data();
+        if (typeof data.clicks === "number") {
+            total += data.clicks;
+            count += 1;
+        }
+        });
+
+        if (count === 0) {
+        return { average: null, count: 0 };
+        }
+
+        return { average: total / count, count };
+    }
 
     restartGame() {
         // reset state for a fresh game
