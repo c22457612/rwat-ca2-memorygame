@@ -1,0 +1,47 @@
+name: CA2 CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    # Needed so the action can push the gh-pages branch
+    permissions:
+      contents: write
+
+    # All npm commands run inside the ca2 subdirectory
+    defaults:
+      run:
+        working-directory: ca2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ca2/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Jest tests
+        run: npm test
+
+      - name: Build Vite app
+        run: npm run build
+
+      - name: Deploy dist/ to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./ca2/dist
+          publish_branch: gh-pages
