@@ -1,6 +1,7 @@
 import { db } from "./firebaseConfig.js";
 import { collection, addDoc, serverTimestamp, getDocs } from "firebase/firestore";
-import { ShapeCard } from './shapecard.js'; // i'll use this later
+import { ShapeCard } from './shapecard.js'; 
+import { parseBoardSize, calculateAverageClicks } from './gameStats.js'; 
 
 class MemoryGame extends HTMLElement {
   static observedAttributes = ['size'];
@@ -35,25 +36,13 @@ class MemoryGame extends HTMLElement {
     }
   }
 
-  // Parse size="rows x cols"
-  parseSize(size) {
-    const match = size.toLowerCase().match(/(\d+)\s*x\s*(\d+)/);
-    if (!match) {
-      console.warn('Invalid size attribute, expected e.g. "3 x 4". Falling back to 3 x 4.');
-      this.rows = 3;
-      this.cols = 4;
-      return;
+    // Parse size="rows x cols" using helper from gameStats.js
+    parseSize(size) {
+        const { rows, cols } = parseBoardSize(size);
+        this.rows = rows;
+        this.cols = cols;
     }
 
-    this.rows = parseInt(match[1], 10);
-    this.cols = parseInt(match[2], 10);
-
-    if ((this.rows * this.cols) % 2 !== 0) {
-      console.warn('Board must have an even number of cards; falling back to 3 x 4.');
-      this.rows = 3;
-      this.cols = 4;
-    }
-  }
 
     render() {
         // reset per-game state when we (re)build the board
