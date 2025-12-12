@@ -1,7 +1,7 @@
 import { db } from "./firebaseConfig.js";
 import { collection, addDoc, serverTimestamp, getDocs } from "firebase/firestore";
 import { ShapeCard } from './shapecard.js'; 
-import { parseBoardSize, calculateAverageClicks } from './gameStats.js'; 
+import { parseBoardSize } from './gameStats.js'; 
 
 class MemoryGame extends HTMLElement {
   static observedAttributes = ['size'];
@@ -84,26 +84,51 @@ class MemoryGame extends HTMLElement {
             </style>
 
             <section class="mg-container">
-            <h2 class="mg-title">Memory game (${this.rows} x ${this.cols})</h2>
-            <div class="mg-info">
-                Clicks: <span id="mg-click-count">0</span>
-            </div>
-            <div class="mg-status" id="mg-status"></div> 
-            <div class="mg-board">
-                ${cardsHTML}
-            </div>
+                <h2 class="mg-title">Memory game (${this.rows} x ${this.cols})</h2>
+
+                <!-- Live region so screen readers hear click count updates -->
+                <div class="mg-info" id="mg-info" aria-live="polite">
+                    Clicks: <span id="mg-click-count">0</span>
+                </div>
+
+                <!-- Live region for messages like “Match found” / “Try again” -->
+                <div
+                    class="mg-status"
+                    id="mg-status"
+                    aria-live="polite"
+                    role="status"
+                ></div> 
+
+                <div
+                    class="mg-board"
+                >
+                    ${cardsHTML}
+                </div>
             </section>`;
+
 
             this.attachCardListeners(); //adding click handler to the cards
         }
 
 
     attachCardListeners() {
-        const cards = this.querySelectorAll('shape-card');
-        cards.forEach(card => {
-            card.addEventListener('click', this.handleCardClick);
+    const cards = this.querySelectorAll('shape-card');
+    cards.forEach((card, index) => {
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+        card.setAttribute('aria-pressed', 'false');
+        card.setAttribute('aria-label', `Face-down card ${index + 1}. Press Enter to flip.`);
+
+        card.addEventListener('click', this.handleCardClick);
+        card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+        }
         });
+    });
     }
+
 
     handleCardClick(event) {
         const card = event.currentTarget;
@@ -164,8 +189,14 @@ class MemoryGame extends HTMLElement {
         // increase matched pair count
         this.matchedPairs += 1;
 
-        this.resetTurn();
+        // Update the status text for accessibility
+        const status = this.querySelector('#mg-status');
+        if (status) {
+            status.textContent = 'Match found!';
+        }
 
+        this.resetTurn();
+        
         const totalPairs = (this.rows * this.cols) / 2;
         if (this.matchedPairs === totalPairs) {
             this.showGameComplete();
@@ -176,9 +207,15 @@ class MemoryGame extends HTMLElement {
     handleMismatch() {
     // wait a bit then flip both back down
         setTimeout(() => {
-            if (this.firstCard) this.firstCard.flip();
-            if (this.secondCard) this.secondCard.flip();
-            this.resetTurn();
+                if (this.firstCard) this.firstCard.flip();
+                if (this.secondCard) this.secondCard.flip();
+                this.resetTurn();
+
+                // Update the status text for accessibility
+                const status = this.querySelector('#mg-status');
+                if (status) {
+                    status.textContent = 'Cards did not match. Try again.';
+                }
             }, 800); // 0.8 second delay
     }
 
@@ -227,7 +264,7 @@ class MemoryGame extends HTMLElement {
             }
         </style>
 
-        <div class="mg-finish">
+        <div class="mg-finish" role="status" aria-live="polite">
             <p>You completed the game in ${this.clicks} clicks!</p>
 
             <button id="mg-play-again" class="mg-btn" type="button">
@@ -245,6 +282,10 @@ class MemoryGame extends HTMLElement {
         // Play again button
         const playAgainBtn = this.querySelector('#mg-play-again');
         playAgainBtn?.addEventListener('click', () => this.restartGame());
+        if (playAgainBtn) {
+            playAgainBtn.focus();
+        }
+
 
         // “Show average clicks” button
         const showAverageBtn = this.querySelector('#mg-show-average');
