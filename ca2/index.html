@@ -54,7 +54,13 @@
     </template>
 
     <!-- my single instance of my game element -->
-    <memory-game size="3x4"></memory-game>
+    <!-- Let assistive tech know this is the main content,
+    and give the game a clear label -->
+    <main aria-label="Memory game">
+        <h1>Memory Game</h1>
+        <memory-game size="3x4" aria-label="Memory card game, 3 rows by 4 columns"></memory-game>
+    </main>
+    
 
 </body>
 
