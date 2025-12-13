@@ -1,35 +1,49 @@
+# ci.yml
+# This GitHub Actions workflow gives me CI/CD:
+# - CI: every push to main runs tests + builds the project
+# - CD: if CI passes, it deploys the built /dist folder to GitHub Pages (gh-pages branch)
+
 name: CA2 CI/CD
 
 on:
+  # I run this workflow automatically whenever I push to my main branch,
+  # so I catch broken builds/tests early.
   push:
     branches: [ main ]
+
+  # I also allow manual runs from the Actions tab (handy for demoing CI/CD).
   workflow_dispatch:
 
 permissions:
+  # I need write permission so the deploy step can push to the gh-pages branch
+  # using the built-in GITHUB_TOKEN.
   contents: write
 
 jobs:
   build-test-deploy:
+    # I use the hosted Ubuntu runner because it already has Node tooling available.
     runs-on: ubuntu-latest
+
     steps:
+      # I pull down my repo code onto the runner so the workflow can build/test it.
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Use Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
+      # I install dependencies using `npm ci` (clean install based on package-lock.json),
+      # which is the recommended option for CI because it's reproducible.
       - name: Install dependencies
         run: npm ci
 
+      # I run my Jest tests (this proves Stage 4 testing works and prevents regressions).
       - name: Run Jest tests
         run: npm test
 
+      # I build the production version of my Vite app into /dist.
       - name: Build Vite app
         run: npm run build
 
+      # If tests + build succeed, I deploy the /dist folder to GitHub Pages.
+      # This action pushes the build output to the gh-pages branch automatically.
       - name: Deploy dist/ to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
