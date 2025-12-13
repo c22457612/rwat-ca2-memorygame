@@ -1,67 +1,94 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CA2</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA2</title>
 
-    <script type="module" src="main.js"></script>
+  <!--
+    I load my main JavaScript entry file here.
+    Because I'm using Vite, this stays as a module import in dev,
+    and Vite will rewrite it to the built /assets/... file when I run npm run build.
+  -->
+  <script type="module" src="main.js"></script>
 </head>
 
 <body>
-    <!--------------------------- given ------------------------------>
-    <template id="shape-card-template">
-        <style>
-            .card {
-                height: var(--card-height);
-                width: var(--card-width);
-                border: var(--card-border) solid gray;
-                transition: transform 0.6s;
-                transform-style: preserve-3d;
-                position: relative;
-            }
+  <!--
+    This template is REQUIRED for the provided <shape-card> web component.
+    The <shape-card> code looks for a template with the id "shape-card-template"
+    and clones it into its shadow DOM.
 
-            .card-face-down {
-                transform: rotateY(180deg);
+    I'm NOT meant to edit shapecard.js itself, so I keep this template here exactly
+    so every generated shape-card has the correct front/back faces and flip styling.
+  -->
+  <template id="shape-card-template">
+    <style>
+      .card {
+        height: var(--card-height);
+        width: var(--card-width);
+        border: var(--card-border) solid gray;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+        position: relative;
+      }
 
-            }
+      /* When the card is face down, it's rotated so the back is visible */
+      .card-face-down {
+        transform: rotateY(180deg);
+      }
 
-            .card-face-up {
-                transform: rotateY(0deg);
-            }
+      /* When the card is face up, it's not rotated so the front is visible */
+      .card-face-up {
+        transform: rotateY(0deg);
+      }
 
-            .card-back,
-            .card-front {
-                position: absolute;
-                backface-visibility: hidden;
-            }
+      .card-back,
+      .card-front {
+        position: absolute;
+        backface-visibility: hidden;
+      }
 
-            .card-back {
-                transform: rotateY(180deg);
-            }
-        </style>
-        <div class="card card-face-down">    
-            <svg class="card-front" height="100" width="100">
-                <polygon id="triangle" points="50,11 5,89 95,89" fill-opacity="0" />
-                <rect id="square" height="80" width="80" x="10" y="10" fill-opacity="0" />
-                <circle id="circle" r="40" cx="50" cy="50" fill-opacity="0" />
-            </svg>
-            <svg class="card-back" height="100" width="100" style="background-color: gray;">
-                <text x="33" y="75" font-size="80" fill="black">?</text>
-            </svg>
-        </div>
-    </template>
+      /* The back face is rotated so it shows when the container flips */
+      .card-back {
+        transform: rotateY(180deg);
+      }
+    </style>
 
-    <!-- my single instance of my game element -->
-    <!-- Let assistive tech know this is the main content,
-    and give the game a clear label -->
-    <main aria-label="Memory game">
-        <h1>Memory Game</h1>
-        <memory-game size="3x4" aria-label="Memory card game, 3 rows by 4 columns"></memory-game>
-    </main>
-    
+    <!--
+      This is the DOM structure that <shape-card> uses internally.
+      Front: SVG shapes (triangle/square/circle) that can be shown/hidden.
+      Back: a simple "?" card back.
+    -->
+    <div class="card card-face-down">
+      <svg class="card-front" height="100" width="100">
+        <polygon id="triangle" points="50,11 5,89 95,89" fill-opacity="0" />
+        <rect id="square" height="80" width="80" x="10" y="10" fill-opacity="0" />
+        <circle id="circle" r="40" cx="50" cy="50" fill-opacity="0" />
+      </svg>
 
+      <svg class="card-back" height="100" width="100" style="background-color: gray;">
+        <text x="33" y="75" font-size="80" fill="black">?</text>
+      </svg>
+    </div>
+  </template>
+
+  <!--
+    My final page needs to contain ONE instance of my own custom element,
+    and the element should take a board size (rows x columns) as its main input.
+    I pass size="3x4" here, and my <memory-game> element generates the correct board.
+  -->
+  <main aria-label="Memory game">
+    <h1>Memory Game</h1>
+
+    <!--
+      I add an aria-label so screen readers understand what this widget is.
+      (The internal accessibility behaviour is handled inside my component logic.)
+    -->
+    <memory-game
+      size="3x4"
+      aria-label="Memory card game, 3 rows by 4 columns">
+    </memory-game>
+  </main>
 </body>
-
 </html>
